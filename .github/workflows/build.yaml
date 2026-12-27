@@ -13,7 +13,7 @@ jobs:
       - name: Pasang alat
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libelf-dev lz4
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev lz4 device-tree-compiler
 
       - name: Ambil source kernel
         run: |
