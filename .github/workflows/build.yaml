@@ -13,8 +13,7 @@ jobs:
       - name: Pasang alat
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libelf-dev lz4 \
-            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev lz4
 
       - name: Ambil source kernel
         run: |
@@ -27,11 +26,18 @@ jobs:
           curl -fL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android12-release/clang-r416183b1.tar.gz \
             | tar -xz -C clang
 
+      - name: Ambil toolchain GCC Android
+        run: |
+          BASE=https://android.googlesource.com/platform/prebuilts/gcc/linux-x86
+          mkdir gcc64 gcc32
+          curl -fL $BASE/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android12-release.tar.gz | tar -xz -C gcc64
+          curl -fL $BASE/arm/arm-linux-androideabi-4.9/+archive/refs/heads/android12-release.tar.gz | tar -xz -C gcc32
+
       - name: Build
         working-directory: kernel
         run: |
-          export PATH="$GITHUB_WORKSPACE/clang/bin:$PATH"
-          ARGS="O=out ARCH=arm64 CC=clang HOSTCC=gcc CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
+          export PATH="$GITHUB_WORKSPACE/clang/bin:$GITHUB_WORKSPACE/gcc64/bin:$GITHUB_WORKSPACE/gcc32/bin:$PATH"
+          ARGS="O=out ARCH=arm64 CC=clang HOSTCC=gcc CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-"
           make $ARGS bonito_defconfig
           make $ARGS -j$(nproc) 2>&1 | tee ../build.log
 
