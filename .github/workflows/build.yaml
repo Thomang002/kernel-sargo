@@ -38,7 +38,7 @@ jobs:
           export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang/lib64"
           ARGS="O=out ARCH=arm64 CC=clang HOSTCC=gcc CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-"
           make $ARGS bonito_defconfig
-          make $ARGS -j$(nproc) 2>&1 | tee ../build.log
+          make $ARGS -j$(nproc) Image.lz4 2>&1 | tee ../build.log
 
       - name: Upload hasil
         if: always()
