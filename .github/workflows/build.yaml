@@ -38,6 +38,8 @@ jobs:
           export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang/lib64"
           ARGS="O=out ARCH=arm64 CC=clang HOSTCC=gcc CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-"
           make $ARGS bonito_defconfig
+          ./scripts/config --file out/.config -d LTO_CLANG -d CFI_CLANG -e LTO_NONE
+          make $ARGS olddefconfig
           make $ARGS -j$(nproc) Image.lz4 2>&1 | tee ../build.log
 
       - name: Upload hasil
