@@ -1,4 +1,4 @@
-name: Build kernel sargo (polos)
+name: Build kernel sargo (BakaSU)
 
 on:
   workflow_dispatch:
@@ -31,6 +31,14 @@ jobs:
           curl -fL $BASE/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android12-release.tar.gz | tar -xz -C gcc64
           curl -fL $BASE/arm/arm-linux-androideabi-4.9/+archive/refs/heads/android12-release.tar.gz | tar -xz -C gcc32
 
+      - name: Pasang BakaSU dan hook
+        working-directory: kernel
+        run: |
+          curl -LSsf https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh | bash -s main
+          curl -LSsf https://raw.githubusercontent.com/JackA1ltman/NonGKI_Kernel_Build_2nd/mainline/Patches/syscall_hook_patches.sh -o hook.sh
+          bash hook.sh 2>&1 | tee ../hook.log
+          git diff --stat | tee -a ../hook.log
+
       - name: Build
         working-directory: kernel
         run: |
@@ -38,9 +46,10 @@ jobs:
           export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/clang/lib64"
           ARGS="O=out ARCH=arm64 CC=clang HOSTCC=gcc CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-"
           make $ARGS bonito_defconfig
-          ./scripts/config --file out/.config -d LTO_CLANG -d CFI_CLANG -e LTO_NONE
+          ./scripts/config --file out/.config -d LTO_CLANG -d CFI_CLANG -e LTO_NONE -e KSU -e KSU_MANUAL_HOOK -d KSU_SUSFS
           make $ARGS olddefconfig
-          make $ARGS -j$(nproc) Image.lz4 2>&1 | tee ../build.log
+          grep KSU out/.config | tee ../build.log
+          make $ARGS -j$(nproc) Image.lz4 2>&1 | tee -a ../build.log
 
       - name: Upload hasil
         if: always()
@@ -49,5 +58,6 @@ jobs:
           name: hasil-kernel
           path: |
             build.log
+            hook.log
             kernel/out/.config
             kernel/out/arch/arm64/boot/Image*
