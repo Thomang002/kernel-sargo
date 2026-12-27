@@ -1,3 +1,36 @@
+name: Build kernel sargo (polos)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Pasang alat
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev lz4
+
+      - name: Ambil source kernel
+        run: |
+          git clone --depth=1 -b lineage-19.1 https://github.com/LineageOS/android_kernel_google_msm-4.9 kernel
+
+      - name: Ambil Clang r416183b1
+        run: |
+          mkdir clang
+          curl -fL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android12-release/clang-r416183b1.tar.gz | tar -xz -C clang
+
+      - name: Ambil toolchain GCC Android
+        run: |
+          BASE=https://android.googlesource.com/platform/prebuilts/gcc/linux-x86
+          mkdir gcc64 gcc32
+          curl -fL $BASE/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android12-release.tar.gz | tar -xz -C gcc64
+          curl -fL $BASE/arm/arm-linux-androideabi-4.9/+archive/refs/heads/android12-release.tar.gz | tar -xz -C gcc32
+
       - name: Build
         working-directory: kernel
         run: |
