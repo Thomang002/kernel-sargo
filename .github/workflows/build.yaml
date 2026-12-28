@@ -48,8 +48,8 @@ jobs:
           make $ARGS bonito_defconfig
           ./scripts/config --file out/.config -d LTO_CLANG -d CFI_CLANG -e LTO_NONE -e KSU -e KSU_MANUAL_HOOK -d KSU_SUSFS
           make $ARGS olddefconfig
-          grep KSU out/.config | tee ../build.log
-          make $ARGS -j$(nproc) Image.lz4 2>&1 | tee -a ../build.log
+          grep -E "KSU|MODULE|QCA_CLD" out/.config | tee ../build.log
+          make $ARGS -j$(nproc) Image.lz4 modules 2>&1 | tee -a ../build.log
 
       - name: Upload hasil
         if: always()
@@ -61,3 +61,4 @@ jobs:
             hook.log
             kernel/out/.config
             kernel/out/arch/arm64/boot/Image*
+            kernel/out/drivers/staging/qcacld-3.0/wlan.ko
